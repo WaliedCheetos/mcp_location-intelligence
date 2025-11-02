@@ -1,3 +1,7 @@
+node_modules
+build
+src/resources/common/config/config.ts
+
 # Logs
 logs
 *.log

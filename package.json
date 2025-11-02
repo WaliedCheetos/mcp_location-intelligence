@@ -1,0 +1,37 @@
+{
+  "name": "mcp_location-intelligence",
+  "version": "1.0.0",
+  "description": "Home to WaliedCheetos MCP servers for location-intelligence",
+  "type": "module",
+  "bin": {
+    "mcp_location-intelligence": "build/index.js"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "tsc && [ -f build/index.js ] && chmod 755 build/*.js || echo 'Build output missing: skipping chmod'"
+  },
+  "files": [
+    "build"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WaliedCheetos/mcp_location-intelligence.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/WaliedCheetos/mcp_location-intelligence/issues"
+  },
+  "homepage": "https://github.com/WaliedCheetos/mcp_location-intelligence#readme",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.20.2",
+    "node-fetch": "^3.3.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^24.9.2",
+    "typescript": "^5.9.3"
+  },
+  "main": "index.js"
+}
