@@ -4,7 +4,7 @@
   "description": "Home to WaliedCheetos MCP servers for location-intelligence",
   "type": "module",
   "bin": {
-    "mcp_location-intelligence": "build/index.js"
+    "mcp_location-intelligence": "./build/index.js"
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",

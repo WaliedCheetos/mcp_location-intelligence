@@ -2,9 +2,8 @@
 
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-// import { decode } from "@here/flexpolyline"
 import fetch from "node-fetch";
-import { configgg } from "./resources/common/config/config.ts";
+import { configgg } from "./resources/common/config/config.js";
 import {
     Tool,
     CallToolRequestSchema,
@@ -26,7 +25,7 @@ const _appConfig = {
             routing_v8: configgg.HEREPlatform.endpoints.routing_v8,
             discover_gs7: configgg.HEREPlatform.endpoints.discover_gs7,
             traffic_incidents_v7: configgg.HEREPlatform.endpoints.traffic_incidents_v7,
-            raster_tiles_v3: configgg.HEREPlatform.endpoints.raster_tiles_v3,
+            map_image_v3: configgg.HEREPlatform.endpoints.map_image_v3,
         }
     }
 }
@@ -143,18 +142,7 @@ interface here_TrafficIncidentsResponse {
 
 //#endregion
 
-
 //#region mcp server tools
-
-//   const apiKey = process.env.HERE_PLATFORM_API_KEY;
-//   if (!apiKey) {
-//     console.error("HERE_PLATFORM_API_KEY environment variable does NOT seem to be set.");
-//     process.exit(1);
-//   }
-//   return apiKey;
-// }
-
-// const HEREPlatform_APIKey = getHEREPlatformAPIKey();
 
 // Tool definitions
 
@@ -281,9 +269,9 @@ const here_TRAFFIC_INCIDENTS_TOOL: Tool = {
     },
 };
 
-const here_RASTER_TILES_TOOL: Tool = {
-    name: "here_platform_raster_tiles",
-    description: "Display a static raster tile map around the given location coordinates at a given zoom level with a given style such as day, night, ...etc. via HERE Platform raster tile service",
+const here_MAP_IMAGE_TOOL: Tool = {
+    name: "here_platform_map_image",
+    description: "Display a static map image around the given location coordinates at a given zoom level with a given style such as day, night, ...etc. via HERE Map Image v3 API",
     inputSchema: {
         type: "object",
         properties: {
@@ -330,7 +318,7 @@ const LOCATION_INTELLIGENCE_TOOLS = [
     here_AB_ROUTING_TOOL,
     here_DISCOVER_PLACES_TOOL,
     here_TRAFFIC_INCIDENTS_TOOL,
-    here_RASTER_TILES_TOOL,
+    here_MAP_IMAGE_TOOL,
 ] as const;
 
 //#endregion
@@ -338,9 +326,9 @@ const LOCATION_INTELLIGENCE_TOOLS = [
 //#region mcp service handlers
 
 async function here_handleGeocode(address: string) {
-    const url = new URL(configgg.HEREPlatform.endpoints.geocoding_gs7);
+    const url = new URL(_appConfig.HEREPlatform.endpoints.geocoding_gs7);
     url.searchParams.append("q", address);
-    url.searchParams.append("apiKey", configgg.HEREPlatform.credentials.apikey);
+    url.searchParams.append("apiKey", _appConfig.HEREPlatform.credentials.apikey);
 
     const response = await fetch(url.toString());
     const data = (await response.json()) as here_GeocodeResponse;
@@ -377,9 +365,9 @@ async function here_handleGeocode(address: string) {
 }
 
 async function here_handleReverseGeocode(latitude: number, longitude: number) {
-    const url = new URL(configgg.HEREPlatform.endpoints.reversegeocoding_gs7);
+    const url = new URL(_appConfig.HEREPlatform.endpoints.reversegeocoding_gs7);
     url.searchParams.append("at", `${latitude},${longitude}`);
-    url.searchParams.append("apiKey", configgg.HEREPlatform.credentials.apikey);
+    url.searchParams.append("apiKey", _appConfig.HEREPlatform.credentials.apikey);
 
     const response = await fetch(url.toString());
     const data = (await response.json()) as here_ReverseGeocodeResponse;
@@ -417,12 +405,12 @@ async function here_handleReverseGeocode(latitude: number, longitude: number) {
 }
 
 async function here_handleReverseGeocodeWithSpeedLimit(latitude: number, longitude: number, bearing: number) {
-    const url = new URL(configgg.HEREPlatform.endpoints.reversegeocoding_gs7);
+    const url = new URL(_appConfig.HEREPlatform.endpoints.reversegeocoding_gs7);
     url.searchParams.append("at", `${latitude},${longitude}`);
     url.searchParams.append("bearing", `${bearing}`);
     url.searchParams.append("showNavAttributes", `speedLimits`);
     url.searchParams.append("with", `unnamedStreets`);
-    url.searchParams.append("apiKey", configgg.HEREPlatform.credentials.apikey);
+    url.searchParams.append("apiKey", _appConfig.HEREPlatform.credentials.apikey);
 
     const response = await fetch(url.toString());
     const data = (await response.json()) as here_ReverseGeocodeWithSpeedLimitResponse;
@@ -466,12 +454,12 @@ async function here_handleReverseGeocodeWithSpeedLimit(latitude: number, longitu
 }
 
 async function here_handleABRouting(origin: string, destination: string, transportMode: string) {
-    const url = new URL(configgg.HEREPlatform.endpoints.routing_v8);
+    const url = new URL(_appConfig.HEREPlatform.endpoints.routing_v8);
     url.searchParams.append("origin", origin);
     url.searchParams.append("destination", destination);
     url.searchParams.append("transportMode", transportMode);
     url.searchParams.append("return", "summary,polyline,actions,instructions");
-    url.searchParams.append("apiKey", configgg.HEREPlatform.credentials.apikey);
+    url.searchParams.append("apiKey", _appConfig.HEREPlatform.credentials.apikey);
 
     const response = await fetch(url.toString());
     const data = await response.json() as here_ABRoutingResponse;
@@ -513,10 +501,10 @@ async function here_handleABRouting(origin: string, destination: string, transpo
 }
 
 async function here_handleDiscoverPlaces(latitude: number, longitude: number, query: string) {
-    const url = new URL(configgg.HEREPlatform.endpoints.discover_gs7);
+    const url = new URL(_appConfig.HEREPlatform.endpoints.discover_gs7);
     url.searchParams.append("at", `${latitude},${longitude}`);
     url.searchParams.append("q", query);
-    url.searchParams.append("apiKey", configgg.HEREPlatform.credentials.apikey);
+    url.searchParams.append("apiKey", _appConfig.HEREPlatform.credentials.apikey);
 
     const response = await fetch(url.toString());
     const data = await response.json() as here_DiscoverPlacesResponse;
@@ -554,10 +542,10 @@ async function here_handleDiscoverPlaces(latitude: number, longitude: number, qu
 }
 
 async function here_handleTrafficIncidents(center: string, radius: number) {
-    const url = new URL(configgg.HEREPlatform.endpoints.traffic_incidents_v7);
+    const url = new URL(_appConfig.HEREPlatform.endpoints.traffic_incidents_v7);
     url.searchParams.append("in", "circle:" + center + ";r=" + radius);
     url.searchParams.append("locationReferencing", "none");
-    url.searchParams.append("apiKey", configgg.HEREPlatform.credentials.apikey);
+    url.searchParams.append("apiKey", _appConfig.HEREPlatform.credentials.apikey);
 
     const response = await fetch(url.toString());
     const data = await response.json() as here_TrafficIncidentsResponse;
@@ -608,10 +596,10 @@ async function here_handleTrafficIncidents(center: string, radius: number) {
     */
 }
 
-async function here_handleRasterTiles(center: string, zoomLevel: number, style: string) {
+async function here_handleMapImage(center: string, zoomLevel: number, style: string) {
     // Strip spaces inside the lat/lon coordinates
     center = center.replace(/\s+/g, "");
-    const url = `${configgg.HEREPlatform.endpoints.raster_tiles_v3}/center:${center};zoom=${zoomLevel}/480x370/png8?apikey=${configgg.HEREPlatform.credentials.apikey}&style=${style}`;
+    const url = `${_appConfig.HEREPlatform.endpoints.map_image_v3}/center:${center};zoom=${zoomLevel}/480x370/png8?apikey=${_appConfig.HEREPlatform.credentials.apikey}&style=${style}`;
 
     // Get the response and encode it as a base64 string
     const response = await fetch(url);
@@ -698,9 +686,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
                 return await here_handleTrafficIncidents(center, radius);
             }
 
-            case "here_platform_raster_tiles": {
+            case "here_platform_map_image": {
                 const { center, zoomLevel, style } = request.params.arguments as { center: string; zoomLevel: number; style: string };
-                return await here_handleRasterTiles(center, zoomLevel, style);
+                return await here_handleMapImage(center, zoomLevel, style);
             }
 
             default:

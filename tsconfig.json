@@ -3,14 +3,15 @@
     "target": "ES2022",
     "module": "Node16",
     "moduleResolution": "Node16",
-    "outDir": "./build",
     "rootDir": "./src",
+    "outDir": "./build",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "allowImportingTsExtensions": true,
-    "noEmit": true // or "emitDeclarationOnly": true
+    "allowJs": true,
+    // "allowImportingTsExtensions": true,
+    // "noEmit": true // or "emitDeclarationOnly": true
 
   },
   "include": ["src/**/*"],
