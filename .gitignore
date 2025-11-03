@@ -1,6 +1,6 @@
 node_modules
 build
-src/resources/common/config/config.ts
+src/resources/common/config/config.js
 
 # Logs
 logs
