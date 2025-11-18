@@ -10,6 +10,7 @@ const configgg = {
             discover_gs7: 'https://discover.search.hereapi.com/v1/discover',
             traffic_incidents_v7: 'https://data.traffic.hereapi.com/v7/incidents',
             map_image_v3: 'https://maps.hereapi.com/mia/v3/base/mc',
+            publictransit_routes_v8: 'https://transit.router.hereapi.com/v8/routes',
 
         }
     },

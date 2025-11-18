@@ -9,6 +9,8 @@ import {
     CallToolRequestSchema,
     ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
+import { number } from "zod/v4";
+import { text } from "stream/consumers";
 
 
 
@@ -26,6 +28,7 @@ const _appConfig = {
             discover_gs7: configgg.HEREPlatform.endpoints.discover_gs7,
             traffic_incidents_v7: configgg.HEREPlatform.endpoints.traffic_incidents_v7,
             map_image_v3: configgg.HEREPlatform.endpoints.map_image_v3,
+            publictransit_routes_v8: configgg.HEREPlatform.endpoints.publictransit_routes_v8,
         }
     }
 }
@@ -104,6 +107,74 @@ interface here_ABRoutingResponse {
                 instruction: string;
             }>;
             polyline: string;
+        }>;
+    }>;
+}
+
+interface here_PTRoutingResponse {
+    routes: Array<{
+        sections: Array<{
+            id: string;
+            type: string;
+            travelSummary: {
+                duration: number;
+                length: number;
+            };
+            departure: {
+                time: Date;
+                place: {
+                    name: string;
+                    type: string;
+                    location: {
+                        lat: number;
+                        lng: number;
+                    };
+                    id: string;
+                    code: string;
+                };
+            };
+            arrival: {
+                time: Date;
+                place: {
+                    name: string;
+                    type: string;
+                    location: {
+                        lat: number;
+                        lng: number;
+                    };
+                    id: string;
+                    code: string;
+                };
+            };
+            transport: {
+                mode: string;
+                name: string;
+                category: string;
+                color: string;
+                textColor: string;
+                headsign: string;
+                shortName: string;
+            };
+            intermediateStops: Array<{
+                departure: {
+                    time: Date,
+                    place: {
+                        name: string;
+                        type: string;
+                        location: {
+                            lat: number;
+                            lng: number;
+                        },
+                        id: string;
+                        code: string;
+                    }
+                }
+            }>;
+            agency: {
+                id: string;
+                name: string;
+                website: string;
+            };
         }>;
     }>;
 }
@@ -227,6 +298,42 @@ const here_AB_ROUTING_TOOL: Tool = {
     },
 };
 
+const here_PT_ROUTING_TOOL: Tool = {
+    name: "here_platform_pt_routing",
+    description: "Get public transit routes based on WGS-84 compliant start and end points, including requesting public transit routes making use of all available transit types in a given city or metropolitan area via HERE Platform Public Transit service",
+    inputSchema: {
+        type: "object",
+        properties: {
+            origin: {
+                type: "string",
+                description: "Starting point coordinates in 'latitude,longitude' format",
+            },
+            destination: {
+                type: "string",
+                description: "Ending point coordinates in 'latitude,longitude' format",
+            },
+            // alternatives:{
+            //     type:number,
+            //     desciption: "Number of alternative routes to return aside from the optimal route. By default, alternatives=0 is assumed and only one optimal route is returned. In cases where also a pedestrian route is available it will be also returned. This may lead to two routes being returned in total (one transit route and one pedestrian route) even though only one is expected when alternatives=0 is given.",
+            // },
+            // departureTime: {
+            //     type: "string",
+            //     description: "Specifies the time of departure as defined by either date-time or full-date T partial-time in RFC 3339",
+            // },
+            // arrivalTime: {
+            //     type: "string",
+            //     description: "Specifies the time of arrival as defined by either date-time or full-date T partial-time in RFC 3339",
+            // },
+            // modes: {
+            //     type: "string",
+            //     description: "Transit mode filter used to determine which modes of transit to include in the response. By default, all supported transit modes are permitted.",
+            //     enum: ["highSpeedTrain", "intercityTrain", "interRegionalTrain", "regionalTrain", "cityTrain", "bus", "ferry", "subway", "lightRail", "privateBus", "inclined", "aerial", "busRapid", "monorail", "flight"],
+            // },
+        },
+        required: ["origin", "destination"],
+    },
+};
+
 const here_DISCOVER_PLACES_TOOL: Tool = {
     name: "here_platform_discover_places",
     description: "discover places (e.g., EV CHARING STATIONS, BUS STATIONS, ...ETC.) around a location via HERE Platform discover endpoint",
@@ -316,6 +423,7 @@ const LOCATION_INTELLIGENCE_TOOLS = [
     here_REVERSE_GEOCODE_TOOL,
     here_REVERSE_GEOCODE_WITH_SPEEDLIMIT_TOOL,
     here_AB_ROUTING_TOOL,
+    here_PT_ROUTING_TOOL,
     here_DISCOVER_PLACES_TOOL,
     here_TRAFFIC_INCIDENTS_TOOL,
     here_MAP_IMAGE_TOOL,
@@ -500,6 +608,108 @@ async function here_handleABRouting(origin: string, destination: string, transpo
     };
 }
 
+async function here_handlePTRouting(origin: string, destination: string) {
+    const url = new URL(_appConfig.HEREPlatform.endpoints.publictransit_routes_v8);
+    url.searchParams.append("origin", origin);
+    url.searchParams.append("destination", destination);
+    url.searchParams.append("return", "intermediate,fares,bookingLinks,travelSummary,incidents");
+    url.searchParams.append("apiKey", _appConfig.HEREPlatform.credentials.apikey);
+
+    const response = await fetch(url.toString());
+    const data = await response.json() as here_PTRoutingResponse;
+
+    if (!data.routes || data.routes.length === 0) {
+        return {
+            content: [
+                {
+                    type: "text",
+                    text: `HERE Platform Public Transit Routing failed: No public transit routes found`,
+                },
+            ],
+            isError: true,
+        };
+    }
+
+    // const route = data.routes[0];
+    // const polyline = decode(route.sections[0].polyline).polyline;
+
+
+    return {
+        content: [{
+            type: "text",
+            text: JSON.stringify({
+                routes: data.routes.map((route) => ({
+                    section: route.sections.map((section) => ({
+                        id: section.id,
+                        type: section.type,
+                        travelSummary: {
+                            duration: section.travelSummary.duration,
+                            length: section.travelSummary.length
+                        },
+                        departure: {
+                            time: section.departure.time,
+                            place: {
+                                name: section.departure.place?.name,
+                                type: section.departure.place.type,
+                                location: {
+                                    lat: section.departure.place.location.lat,
+                                    lng: section.departure.place.location.lng
+                                },
+                                id: section.departure.place?.id,
+                                code: section.departure.place?.code
+                            }
+                        },
+                        arrival: {
+                            time: section.departure.time,
+                            place: {
+                                name: section.arrival.place?.name,
+                                type: section.arrival.place.type,
+                                location: {
+                                    lat: section.departure.place.location.lat,
+                                    lng: section.departure.place.location.lng
+                                },
+                                id: section.departure.place?.id,
+                                code: section.departure.place?.code
+                            }
+                        },
+                        transport: {
+                            mode: section.transport.mode,
+                            name: section.transport?.name,
+                            category: section.transport?.category,
+                            color: section.transport?.color,
+                            textColor: section.transport?.textColor,
+                            headsign: section.transport?.headsign,
+                            shortName: section.transport?.shortName
+                        },
+                        intermediateStops: section?.intermediateStops?.map((intermediateStop) => ({
+                            departure: {
+                                time: intermediateStop.departure.time,
+                                place: {
+                                    name: intermediateStop.departure.place.name,
+                                    type: intermediateStop.departure.place.type,
+                                    location: {
+                                        lat: intermediateStop.departure.place.location.lat,
+                                        lng: intermediateStop.departure.place.location.lng
+                                    },
+                                    id: intermediateStop.departure.place.id,
+                                    code: intermediateStop.departure.place.code
+                                }
+                            }
+                        })),
+                        agency: {
+                            id: section?.agency?.id,
+                            name: section?.agency?.name,
+                            website: section?.agency?.website
+                        }
+                    }))
+                }))
+            }, null, 2)
+        }],
+        isError: false
+    };
+    
+}
+
 async function here_handleDiscoverPlaces(latitude: number, longitude: number, query: string) {
     const url = new URL(_appConfig.HEREPlatform.endpoints.discover_gs7);
     url.searchParams.append("at", `${latitude},${longitude}`);
@@ -670,6 +880,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
                     transportMode: string;
                 };
                 return await here_handleABRouting(origin, destination, transportMode);
+            }
+
+            case "here_platform_pt_routing": {
+                const { origin, destination } = request.params.arguments as {
+                    origin: string;
+                    destination: string;
+                };
+                return await here_handlePTRouting(origin, destination);
             }
 
             case "here_platform_discover_places": {

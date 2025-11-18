@@ -50,7 +50,16 @@ Allow LLMs to be location intelligent and reasonate responses by interacting wit
         * `transportMode` (string: "car", "pedestrian", "bicycle", "truck", "scooter", "bus", "taxi")
     *   **Output:** JSON with `summary` (duration and length), `polyline` (route coordinates), and `actions` (navigation instructions)
 
-5.  **Discover Places:**
+5.  **Public Transit Routing:**
+    *   **MCP Tool:** `here_platform_pt_routing`
+    *   **Description:** Get public transit routes information between two points via HERE Platform Public Trabsit Routing service
+    *   **HERE API:** [Public Transit Routing API v8](https://www.here.com/docs/category/public-transit-api)
+    *   **Input:** 
+        * `origin` (string in 'latitude,longitude' format)
+        * `destination` (string in 'latitude,longitude' format)
+    *   **Output:** JSON with `summary` (duration and length), `polyline` (route coordinates), and `actions` (navigation instructions)
+
+6.  **Discover Places:**
     *   **MCP Tool:** `here_platform_discover_places`
     *   **Description:** Discover places (e.g., EV CHARING STATIONS, BUS STATIONS, ...ETC.) around a location via HERE Platform discover endpoint
     *   **Reference:** [Geocoding & Search API v7](https://www.here.com/docs/category/geocoding-search-v7)
@@ -60,7 +69,7 @@ Allow LLMs to be location intelligent and reasonate responses by interacting wit
         * `query` (string, e.g., "ev charging stations", "bus stations")
     *   **Output:** List of places, each with `name`, `address`, `position` (lat/lng coordinates), and `category`
 
-5.  **Traffic Incindents:**
+7.  **Traffic Incindents:**
     *   **MCP Tool:** `here_platform_traffic_incidents`
     *   **Description:** Retrieve traffic incidents within a buffer around a location via HERE Platform real-time traffic service
     *   **HERE API:** [Traffic API v7](https://www.here.com/docs/category/traffic-api-v7)
@@ -69,7 +78,7 @@ Allow LLMs to be location intelligent and reasonate responses by interacting wit
         * `radius` (number in meters)
     *   **Output:** List of incidents with `description`, `startTime`, `endTime`, `type`, and `criticality`
 
-6.  **Map Images:**
+8.  **Map Images:**
     *   **MCP Tool:** `here_platform_map_image`
     *   **Description:** Display a static map image around the given location coordinates at a given zoom level with a given style such as day, night, ...etc. via HERE Map Image v3 API
     *   **HERE API:** [Map Image API v3](https://www.here.com/docs/category/map-image-api-v3)
